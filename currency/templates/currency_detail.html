@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'home' %}" class="btn btn-secondary">← Назад</a>
+</div>
+
+<h1>{{ currency.code }} - {{ currency.name }}</h1>
+<p>Номинал: {{ currency.nominal }} единиц</p>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h3>Текущий курс</h3>
+                <h2>{{ current|floatformat:4 }} руб.</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h3>Изменение за неделю</h3>
+                <h2 class="{% if change_week > 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ change_week|floatformat:2 }}%
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h3>Изменение за месяц</h3>
+                <h2 class="{% if change_month > 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ change_month|floatformat:2 }}%
+                </h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5">
+    <h3>Динамика за 90 дней</h3>
+    <canvas id="detailChart"></canvas>
+</div>
+
+<script>
+    const dates = {{ chart_dates|safe }};
+    const rates = {{ chart_rates|safe }};
+    
+    const ctx = document.getElementById('detailChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Курс к рублю',
+                data: rates,
+                borderColor: '#36A2EB',
+                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.raw.toFixed(4)} руб.`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<div class="mt-5">
+    <h3>История курсов (последние 30 записей)</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Курс (руб.)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rate in rates %}
+            <tr>
+                <td>{{ rate.date }}</td>
+                <td>{{ rate.rate|floatformat:4 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

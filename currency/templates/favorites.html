@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4"> Мои избранные валюты</h1>
+            <p class="text-muted mb-4">Выберите валюты, за которыми хотите следить. Они будут отображаться на главном графике.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Левая колонка: Добавление валют -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">➕ Добавить валюту</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="currency_id" class="form-label fw-bold">Выберите валюту:</label>
+                            <select name="currency_id" id="currency_id" class="form-select form-select-lg">
+                                {% for currency in available %}
+                                    <option value="{{ currency.id }}">
+                                        {{ currency.code }} - {{ currency.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            ➕ Добавить в избранное
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            {% if not available %}
+            <div class="alert alert-success mt-3">
+                <i class="bi bi-check-circle"></i> 
+                🎉 Отлично! Вы добавили все доступные валюты.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Правая колонка: Список избранных валют -->
+        <div class="col-md-7 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"> Мои валюты ({{ favorites|length }})</h4>
+                </div>
+                <div class="card-body">
+                    {% if favorites %}
+                        <div class="row">
+                            {% for currency in favorites %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="card border">
+                                        <div class="card-body py-2 d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong class="fs-5">{{ currency.code }}</strong>
+                                                <span class="text-muted ms-2">{{ currency.name }}</span>
+                                            </div>
+                                            <form method="post" style="display: inline;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="remove_id" value="{{ currency.id }}">
+                                                <button type="submit" class="btn btn-danger btn-sm" 
+                                                        onclick="return confirm('Удалить {{ currency.code }} из избранного?')">
+                                                    ✖ Удалить
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="display-1 text-muted mb-3"></div>
+                            <h5 class="text-muted">У вас пока нет избранных валют</h5>
+                            <p class="text-muted">Выберите валюты из списка слева, чтобы добавить их</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подсказка -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <strong> Совет:</strong> Добавьте в избранное 3-5 валют, чтобы видеть их динамику на главном графике.
+                <br>Рекомендуем: USD (доллар), EUR (евро), CNY (юань), GBP (фунт), JPY (иена).
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

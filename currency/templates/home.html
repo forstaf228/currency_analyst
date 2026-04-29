@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Курсы валют к рублю</h1>
+<p class="text-muted">Динамика за последние 30 дней</p>
+
+<canvas id="currencyChart" width="400" height="200"></canvas>
+
+<script>
+    const chartData = {{ chart_data|safe }};
+    const ctx = document.getElementById('currencyChart').getContext('2d');
+    
+    const datasets = [];
+    const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'];
+    
+    let i = 0;
+    for (const [code, data] of Object.entries(chartData)) {
+        datasets.push({
+            label: `${code} (${data.name})`,
+            data: data.rates,
+            borderColor: colors[i % colors.length],
+            backgroundColor: 'transparent',
+            tension: 0.1,
+            fill: false
+        });
+        i++;
+    }
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Object.values(chartData)[0]?.dates || [],
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.dataset.label}: ${context.raw.toFixed(4)} руб.`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<div class="row mt-5">
+    <div class="col">
+        <h3>Все валюты</h3>
+        <div class="row">
+            {% for currency in currencies %}
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ currency.code }}</h5>
+                            <p class="card-text">{{ currency.name }}</p>
+                            {% with last_rate=currency.exchangerate_set.first %}
+                                <p class="card-text">
+                                    <strong>{{ last_rate.rate|floatformat:4 }} руб.</strong><br>
+                                    <small class="text-muted">на {{ last_rate.date }}</small>
+                                </p>
+                            {% endwith %}
+                            <a href="{% url 'currency_detail' currency.code %}" class="btn btn-primary btn-sm">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
